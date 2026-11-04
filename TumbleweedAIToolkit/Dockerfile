@@ -32,8 +32,8 @@ USER ${USERNAME}
 WORKDIR /home/${USERNAME}
 ENV PATH=/home/${USERNAME}/.local/bin:/home/${USERNAME}/.cargo/bin:/home/${USERNAME}/go/bin:${PATH}
 
-COPY --chown=${USERNAME} ai-toolkit-setup.sh /tmp/setup.sh
-RUN bash /tmp/setup.sh && rm /tmp/setup.sh
+COPY --chown=${USERNAME} ai-toolkit-setup.sh /home/${USERNAME}/
+RUN bash /home/${USERNAME}/ai-toolkit-setup.sh
 
 # Dotfiles last: the installers above write their own .bashrc/.zshrc edits
 # (rustup, oh-my-zsh's template, ...); manage.sh moves those to *.bak and
