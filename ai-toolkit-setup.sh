@@ -12,6 +12,9 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Claude Code (native installer -> ~/.local/bin/claude)
 curl -fsSL https://claude.ai/install.sh | bash
+# Skip first-run onboarding so CLAUDE_CODE_OAUTH_TOKEN works interactively
+[ -s ~/.claude.json ] || echo '{}' > ~/.claude.json
+python3 -c 'import json,sys;p=sys.argv[1];d=json.load(open(p));d["hasCompletedOnboarding"]=True;json.dump(d,open(p,"w"))' ~/.claude.json
 
 # Hermes Agent (Nous Research). --non-interactive skips both the `hermes setup`
 # wizard and the gateway service install; run `hermes setup` yourself if wanted.

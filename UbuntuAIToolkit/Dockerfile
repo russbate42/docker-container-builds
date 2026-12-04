@@ -42,10 +42,17 @@ ENV PATH=/usr/local/go/bin:${PATH}
 
 # npm-distributed agents (global, as root). Install only: nothing here runs
 # `openclaw onboard` or its daemon; do that yourself if you want it.
-RUN SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm install -g \
-      @google/gemini-cli @charmland/crush openclaw@latest \
-      @openai/codex opencode-ai \
-    && npm cache clean --force
+# Retries and low parallelism help on flaky networks. Each install is its own
+# layer so a failure doesn't redo the rest; each cleans its npm cache so the
+# layers stay small.
+RUN npm config set fetch-retries 5 \
+ && npm config set fetch-retry-maxtimeout 120000 \
+ && npm config set maxsockets 4
+RUN npm install -g @google/gemini-cli && npm cache clean --force
+RUN npm install -g @charmland/crush && npm cache clean --force
+RUN SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm install -g openclaw@latest && npm cache clean --force
+RUN npm install -g @openai/codex && npm cache clean --force
+RUN npm install -g opencode-ai && npm cache clean --force
 
 RUN userdel -r ubuntu 2>/dev/null || true \
     && (getent group ${USER_GID} >/dev/null || groupadd -g ${USER_GID} ${USERNAME}) \
